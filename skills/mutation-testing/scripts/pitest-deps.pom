@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dependency pom for the run-pitest skill — the single source of truth for pitest versions.
+  It is used only to resolve pitest's classpath (via `dependency:build-classpath`); it is never
+  installed and never touches the project under test.
+
+  Bump a version here to upgrade. Override per run from the CLI, e.g. -Dpitest.version=1.20.0
+  (the script maps PITEST_VERSION / PITEST_JUNIT5_VERSION env vars onto these properties).
+
+  junit.platform.version is NOT pinned here: the script supplies it at runtime, matched to the
+  target project's own JUnit Platform version, and activates the `junit-platform` profile for
+  JUnit 5 / 6 / Spock 2. For a JUnit 4 project the profile stays off and only pitest is resolved.
+
+  Compatibility when bumping: pitest.junit5.version must support pitest.version's plugin API, and
+  for a JUnit 6 project it must be new enough for the Platform 6 launcher API.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>run-pitest</groupId>
+    <artifactId>pitest-deps</artifactId>
+    <version>0</version>
+
+    <properties>
+        <pitest.version>1.25.7</pitest.version>
+        <pitest.junit5.version>1.2.3</pitest.junit5.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-command-line</artifactId>
+            <version>${pitest.version}</version>
+        </dependency>
+    </dependencies>
+
+    <profiles>
+        <!-- JUnit Platform: JUnit 5, JUnit 6, Spock 2. Activated by the script with -P junit-platform. -->
+        <profile>
+            <id>junit-platform</id>
+            <dependencies>
+                <dependency>
+                    <groupId>org.pitest</groupId>
+                    <artifactId>pitest-junit5-plugin</artifactId>
+                    <version>${pitest.junit5.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>org.junit.platform</groupId>
+                    <artifactId>junit-platform-launcher</artifactId>
+                    <version>${junit.platform.version}</version>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
+</project>
